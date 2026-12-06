@@ -2,5 +2,26 @@
   "name": "service-usage-briefing",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "start": "node server.js", "test": "node --test", "guide": "node scripts/generate-interview-guide.js" }
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --experimental-strip-types --test test/data.test.mts",
+    "guide": "node scripts/generate-interview-guide.js"
+  },
+  "dependencies": {
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
 }

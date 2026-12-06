@@ -1,30 +1,43 @@
-# Service briefing
+# Service Briefing
 
-A small operations dashboard for the supplied 30-day service usage snapshot. It uses only Node.js built-ins, so there is no dependency install step.
+A TypeScript and Next.js operations dashboard for a 30-day service usage snapshot. The App Router page consumes a typed Route Handler at `/api/usage`; Vercel detects and deploys both with its standard Next.js preset.
 
-## Run it
+## Run locally
+
+Requires Node.js 20.9 or newer.
 
 ```sh
-npm start
+npm install
+npm run dev
 ```
 
-Open http://localhost:3000. The API is available at `/api/usage`; it accepts `service`, `from`, `to`, and `q` query parameters.
+Open http://localhost:3000. For a production build, run `npm run build` and then `npm start`.
 
-Run the data handling checks with `npm test`.
+## Deploy to Vercel
 
-## What the page shows
+Import the repository into Vercel and keep the framework preset as **Next.js**. No environment variables or custom build settings are required. Vercel builds the Next.js app and deploys the API Route Handler at `/api/usage` as a Node.js function.
 
-- Total requests, weighted error rate, average available p95 latency, and cost for the current filters.
-- Daily request volume and error-rate trend, a service error-rate ranking, and a searchable, filterable daily breakdown.
-- A recent-week comparison and a watch marker for services with elevated error rates.
+The UI provides service, date-range, and text search filters; summary metrics; a traffic and error trend chart; per-service weekly error-rate changes; and a daily breakdown.
 
-## Data decisions
+## API
 
-- Service names are trimmed and lowercased, so `Payments-API` groups with `payments-api`.
-- The exact duplicate October 12 payments observation is removed. Rows with distinct measurements are retained.
-- The two missing p95 values stay in the dataset. They count toward requests, errors, and cost, but are skipped when calculating average latency.
-- Error rate is calculated from total errors / total requests (weighted), rather than averaging daily percentages.
+`GET /api/usage` accepts optional query parameters:
 
-## One thing I would change
+- `service`: canonical service name (case-insensitive)
+- `from`, `to`: inclusive ISO date bounds (`YYYY-MM-DD`)
+- `q`: case-insensitive search across service and region
 
-I would replace the hard-coded seven-day comparison boundary with a configurable baseline and add a clearer way to distinguish bad source labels from legitimate service-name casing differences.
+The response contains filtered `rows`, the canonical `services` list, dataset `minDate` and `maxDate`, and normalized `totalRows`.
+
+## Data handling
+
+- Service names are trimmed and lowercased, so casing variants group together.
+- The exact duplicate October 12 payments observation is removed. Distinct measurements are retained.
+- Two rows have missing p95 latency. They remain in requests, errors, and cost totals and are skipped when averaging latency.
+- Error rate uses total errors divided by total requests, so it is weighted by request volume.
+
+Run the data checks with `npm test`; run `npm run typecheck` for TypeScript validation. The interview guide can be regenerated with `npm run guide`.
+
+## One thing I would improve
+
+I would work with the operations lead to define service-level objectives, then use those targets instead of the current small error-rate change threshold to decide when to flag a service.

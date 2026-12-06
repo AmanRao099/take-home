@@ -19,7 +19,7 @@ function label(s,x,y,color=C.green){text(s.toUpperCase(),x,y,8,'F2',color);}
 function title(s,y,sub){text(s,44,y,24,'F2',C.ink);if(sub)para(sub,44,y-21,505,10,C.muted,14);}
 function startPage(num,tag='PROJECT FIELD GUIDE'){
   ops=[];rect(0,0,W,H,[.965,.973,.953]);rect(0,H-8,W,8,C.green);text('SERVICE USAGE DASHBOARD',44,H-35,8,'F2',C.green);text(tag,390,H-35,8,'F1',C.muted);line(44,H-47,W-44,H-47);
-  line(44,43,W-44,43);text('INTERVIEW PREP  /  NODE.JS + VANILLA WEB',44,27,7,'F1',C.muted);text(String(num).padStart(2,'0'),W-58,27,8,'F2',C.green);
+  line(44,43,W-44,43);text('INTERVIEW PREP  /  NEXT.JS + TYPESCRIPT',44,27,7,'F1',C.muted);text(String(num).padStart(2,'0'),W-58,27,8,'F2',C.green);
 }
 function endPage(){pages.push(ops.join('\n'));}
 function section(s,y){label(s,44,y);line(44,y-7,551,y-7,C.line,.65);return y-24;}
@@ -33,7 +33,7 @@ text('dashboard',44,663,36,'F2',C.ink);
 para('A practical guide to what you built, how it handles imperfect data, and how to explain the decisions clearly.',46,623,465,13,C.muted,19);
 rect(44,469,507,105,C.ink);
 label('THE ONE-SENTENCE VERSION',62,549,[.70,.84,.73]);
-para('I built a small Node.js API and an operations dashboard that turns 30 days of service usage into a morning health check, with filters, trend signals, and explicit handling for messy source rows.',62,525,463,12,C.white,17,'F2');
+para('I built a Next.js TypeScript dashboard and typed API that turns 30 days of service usage into a morning health check, with filters, trend signals, and explicit handling for messy source rows.',62,525,463,12,C.white,17,'F2');
 let y=438;
 label('WHAT THE OPERATIONS LEAD CAN DO',44,y); y-=24;
 card(44,y,157,94,'Scan the health','See requests, error rate, latency, cost, and service-level risk.');
@@ -41,26 +41,26 @@ card(218,y,157,94,'Narrow the view','Filter by service or dates; search services
 card(392,y,159,94,'Choose where to act','Compare weekly error rates and spot worsening services.',C.orange);
 y-=130;
 label('PROJECT AT A GLANCE',44,y);y-=19;
-const stats=[['30 days','Oct 01-30, 2026'],['8 services','After case normalization'],['240 rows','After exact duplicate removal'],['2 tests','Node built-in test runner']];
+const stats=[['30 days','Oct 01-30, 2026'],['8 services','After case normalization'],['240 rows','After exact duplicate removal'],['2 tests','Node test runner']];
 for(let i=0;i<stats.length;i++){const x=44+i*127;rect(x,y-57,116,57,C.white,C.line);text(stats[i][0],x+11,y-24,13,'F2',C.ink);text(stats[i][1],x+11,y-42,7.5,'F1',C.muted);}
-para('Run locally: npm start   |   Check data handling: npm test',44,113,500,10,C.green,14,'F2');
+para('Run locally: npm run dev   |   Check data: npm test   |   Type check: npm run typecheck',44,113,500,10,C.green,14,'F2');
 para('This guide describes the current local workspace. The code has not yet been published to a public Git repository.',44,82,507,8,C.muted,11);
 endPage();
 
 // Page 2: architecture and request path.
-startPage(2);title('How the app works',766,'A deliberately small full-stack shape: one built-in Node server, a JSON snapshot, and a browser UI.');
+startPage(2);title('How the app works',766,'A small full-stack shape: Next.js App Router, a JSON snapshot, and a TypeScript React UI.');
 let y2=702;
 label('REQUEST PATH',44,y2);y2-=26;
-const boxes=[['1  Source file','service-usage.json'],['2  API','GET /api/usage'],['3  Browser','filters + metrics'],['4  Decision','inspect / respond']];
+const boxes=[['1  Source file','service-usage.json'],['2  Route Handler','GET /api/usage'],['3  React UI','filters + metrics'],['4  Decision','inspect / respond']];
 for(let i=0;i<boxes.length;i++){const x=44+i*130;rect(x,y2-64,112,64,C.white,C.line);text(boxes[i][0],x+10,y2-24,9,'F2',C.ink);text(boxes[i][1],x+10,y2-44,7.5,'F1',C.muted);if(i<boxes.length-1){line(x+114,y2-32,x+126,y2-32,C.green,1.4);line(x+122,y2-28,x+126,y2-32,C.green,1.4);line(x+122,y2-36,x+126,y2-32,C.green,1.4);}}
 y2-=101;
 label('THE API CONTRACT',44,y2);y2-=20;
 y2=bullet('GET /api/usage returns normalized rows plus service names and the dataset date bounds.',44,y2,500);
 y2=bullet('Optional query parameters: service, from, to, and q (searches service name and region).',44,y2,500);
-y2=bullet('The server reads the JSON file on each request, applies basic row validation, canonicalizes service names, and removes exact duplicate observations.',44,y2,500);
+y2=bullet('The typed Route Handler imports the JSON snapshot, applies basic row validation, canonicalizes service names, and removes exact duplicate observations.',44,y2,500);
 y2-=7;
-card(44,y2,244,100,'Run the dashboard','npm start\nOpen http://localhost:3000\nNo third-party runtime packages.',C.green);
-card(307,y2,244,100,'Run the checks','npm test\nUses node:test and strict assertions.\nNo separate test dependency.',C.blue);
+card(44,y2,244,100,'Run the dashboard','npm run dev\nOpen http://localhost:3000\nDeploy with Vercel Next.js preset.',C.green);
+card(307,y2,244,100,'Run the checks','npm test + npm run typecheck\nnode:test validates cleanup; tsc checks TypeScript.',C.blue);
 y2-=132;
 label('WHAT THE SCREEN CONTAINS',44,y2);y2-=20;
 y2=bullet('Top summary: requests, weighted error rate, average available p95 latency, and total cost.',44,y2,500);
@@ -116,11 +116,11 @@ endPage();
 // Page 5: a practical interview script.
 startPage(5,'TALK TRACK + FOLLOW-UPS');title('How to talk through it',766,'A concise narrative, then likely follow-up questions and honest answers.');
 rect(44,516,507,192,C.ink);label('60-90 SECOND WALKTHROUGH',60,685,[.70,.84,.73]);
-const pitch='The brief was to help an operations lead make a decision quickly from 30 days of usage for eight services. I built a dependency-free Node server that serves both the page and a small filtered JSON API. The page summarizes traffic, weighted error rate, available p95 latency, and spend, then lets the lead filter by service or date and search by service or region. I added a daily trend, a service health ranking, and a weekly comparison that calls out the service whose error rate rose most. I also checked the source data: I normalized service-name casing, removed one exact duplicate, and retained rows with missing latency while excluding only that value from the latency mean. Two Node tests cover those data decisions. If I had more time, I would define service SLOs with the operations team, use those targets instead of a heuristic watch threshold, and add deployment and richer browser-level tests.';
+const pitch='The brief was to help an operations lead make a decision quickly from 30 days of usage for eight services. I built a Next.js App Router application in TypeScript, with a typed Route Handler that serves filtered JSON and a React dashboard that consumes it. The page summarizes traffic, weighted error rate, available p95 latency, and spend, then lets the lead filter by service or date and search by service or region. I added a daily trend, a service health ranking, and a weekly comparison that calls out the service whose error rate rose most. I also checked the source data: I normalized service-name casing, removed one exact duplicate, and retained rows with missing latency while excluding only that value from the latency mean. Two data tests and the TypeScript check cover the implementation. The project uses the standard Vercel Next.js preset. If I had more time, I would define service SLOs with the operations team and add browser-level tests.';
 para(pitch,60,659,474,10,C.white,15);
 let y5=487;label('FOLLOW-UP QUESTIONS',44,y5);y5-=23;
 const qa=[
- ['Why did you choose a simple Node server?','The dataset is small and static. Built-in HTTP and file APIs keep the run command simple and make the request path easy to inspect.'],
+ ['Why Next.js?','The brief needed a page plus an API. App Router gives the UI and typed Route Handler one application boundary, and Vercel deploys it with the standard Next.js preset.'],
  ['Why not delete the null-latency rows?','Those rows still contain valid requests, errors, and cost. Dropping them would bias those other totals.'],
  ['What would you improve first?','Agree on error-rate and latency SLOs, then drive alert thresholds from those targets. I would also add browser tests for combined filters and empty states.'],
  ['What is the most important limitation?','The dashboard shows operational indicators, but it does not know the team\'s actual service objectives. A rising rate is a signal, not proof of an incident.'],
@@ -128,7 +128,7 @@ const qa=[
 ];
 for(const [q,a] of qa){text(q,48,y5,9.5,'F2',C.ink);y5=para(a,48,y5-15,493,8.5,C.muted,12);y5-=10;}
 rect(44,69,507,56,C.cream,[.92,.86,.73]);label('HONEST HANDOFF NOTE',58,106,C.orange);
-para('The source is in the local workspace and runs with npm start. It has not yet been published to a public Git repository.',58,87,474,8.5,C.ink,11,'F2');
+para('Run locally with npm run dev. The source is in the local workspace and has not yet been published to a public Git repository.',58,87,474,8.5,C.ink,11,'F2');
 endPage();
 
 // Assemble a small PDF using built-in Type 1 fonts; no package install is needed.
